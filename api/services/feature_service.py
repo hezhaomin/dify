@@ -34,9 +34,11 @@ class LicenseLimitationModel(BaseModel):
     - limit: maximum allowed count; 0 means unlimited
     """
 
-    enabled: bool = Field(False, description="Whether this limit is currently active")
+    enabled: bool = Field(
+        False, description="Whether this limit is currently active")
     size: int = Field(0, description="Number of resources already consumed")
-    limit: int = Field(0, description="Maximum number of resources allowed; 0 means no limit")
+    limit: int = Field(
+        0, description="Maximum number of resources allowed; 0 means no limit")
 
     def is_available(self, required: int = 1) -> bool:
         """
@@ -65,7 +67,8 @@ class LicenseStatus(StrEnum):
 class LicenseModel(BaseModel):
     status: LicenseStatus = LicenseStatus.NONE
     expired_at: str = ""
-    workspaces: LicenseLimitationModel = LicenseLimitationModel(enabled=False, size=0, limit=0)
+    workspaces: LicenseLimitationModel = LicenseLimitationModel(
+        enabled=False, size=0, limit=0)
 
 
 class BrandingModel(BaseModel):
@@ -122,7 +125,8 @@ class FeatureModel(BaseModel):
     model_load_balancing_enabled: bool = False
     dataset_operator_enabled: bool = False
     webapp_copyright_enabled: bool = False
-    workspace_members: LicenseLimitationModel = LicenseLimitationModel(enabled=False, size=0, limit=0)
+    workspace_members: LicenseLimitationModel = LicenseLimitationModel(
+        enabled=False, size=0, limit=0)
 
     # pydantic configs
     model_config = ConfigDict(protected_namespaces=())
@@ -143,7 +147,7 @@ class SystemFeatureModel(BaseModel):
     enable_email_password_login: bool = True
     enable_social_oauth_login: bool = False
     is_allow_register: bool = False
-    is_allow_create_workspace: bool = False
+    is_allow_create_workspace: bool = True
     is_email_setup: bool = False
     license: LicenseModel = LicenseModel()
     branding: BrandingModel = BrandingModel()
@@ -174,7 +178,8 @@ class FeatureService:
             knowledge_rate_limit.enabled = True
             limit_info = BillingService.get_knowledge_rate_limit(tenant_id)
             knowledge_rate_limit.limit = limit_info.get("limit", 10)
-            knowledge_rate_limit.subscription_plan = limit_info.get("subscription_plan", "sandbox")
+            knowledge_rate_limit.subscription_plan = limit_info.get(
+                "subscription_plan", "sandbox")
         return knowledge_rate_limit
 
     @classmethod
@@ -199,7 +204,7 @@ class FeatureService:
         system_features.enable_email_password_login = dify_config.ENABLE_EMAIL_PASSWORD_LOGIN
         system_features.enable_social_oauth_login = dify_config.ENABLE_SOCIAL_OAUTH_LOGIN
         system_features.is_allow_register = dify_config.ALLOW_REGISTER
-        system_features.is_allow_create_workspace = dify_config.ALLOW_CREATE_WORKSPACE
+        system_features.is_allow_create_workspace = True
         system_features.is_email_setup = dify_config.MAIL_TYPE is not None and dify_config.MAIL_TYPE != ""
 
     @classmethod
@@ -224,7 +229,8 @@ class FeatureService:
         features.billing.enabled = billing_info["enabled"]
         features.billing.subscription.plan = billing_info["subscription"]["plan"]
         features.billing.subscription.interval = billing_info["subscription"]["interval"]
-        features.education.activated = billing_info["subscription"].get("education", False)
+        features.education.activated = billing_info["subscription"].get(
+            "education", False)
 
         if features.billing.subscription.plan != "sandbox":
             features.webapp_copyright_enabled = True
@@ -269,7 +275,8 @@ class FeatureService:
             features.sso_enforced_for_signin = enterprise_info["SSOEnforcedForSignin"]
 
         if "SSOEnforcedForSigninProtocol" in enterprise_info:
-            features.sso_enforced_for_signin_protocol = enterprise_info["SSOEnforcedForSigninProtocol"]
+            features.sso_enforced_for_signin_protocol = enterprise_info[
+                "SSOEnforcedForSigninProtocol"]
 
         if "EnableEmailCodeLogin" in enterprise_info:
             features.enable_email_code_login = enterprise_info["EnableEmailCodeLogin"]
@@ -284,26 +291,33 @@ class FeatureService:
             features.is_allow_create_workspace = enterprise_info["IsAllowCreateWorkspace"]
 
         if "Branding" in enterprise_info:
-            features.branding.application_title = enterprise_info["Branding"].get("applicationTitle", "")
-            features.branding.login_page_logo = enterprise_info["Branding"].get("loginPageLogo", "")
-            features.branding.workspace_logo = enterprise_info["Branding"].get("workspaceLogo", "")
-            features.branding.favicon = enterprise_info["Branding"].get("favicon", "")
+            features.branding.application_title = enterprise_info["Branding"].get(
+                "applicationTitle", "")
+            features.branding.login_page_logo = enterprise_info["Branding"].get(
+                "loginPageLogo", "")
+            features.branding.workspace_logo = enterprise_info["Branding"].get(
+                "workspaceLogo", "")
+            features.branding.favicon = enterprise_info["Branding"].get(
+                "favicon", "")
 
         if "WebAppAuth" in enterprise_info:
-            features.webapp_auth.allow_sso = enterprise_info["WebAppAuth"].get("allowSso", False)
+            features.webapp_auth.allow_sso = enterprise_info["WebAppAuth"].get(
+                "allowSso", False)
             features.webapp_auth.allow_email_code_login = enterprise_info["WebAppAuth"].get(
                 "allowEmailCodeLogin", False
             )
             features.webapp_auth.allow_email_password_login = enterprise_info["WebAppAuth"].get(
                 "allowEmailPasswordLogin", False
             )
-            features.webapp_auth.sso_config.protocol = enterprise_info.get("SSOEnforcedForWebProtocol", "")
+            features.webapp_auth.sso_config.protocol = enterprise_info.get(
+                "SSOEnforcedForWebProtocol", "")
 
         if "License" in enterprise_info:
             license_info = enterprise_info["License"]
 
             if "status" in license_info:
-                features.license.status = LicenseStatus(license_info.get("status", LicenseStatus.INACTIVE))
+                features.license.status = LicenseStatus(
+                    license_info.get("status", LicenseStatus.INACTIVE))
 
             if "expiredAt" in license_info:
                 features.license.expired_at = license_info["expiredAt"]
